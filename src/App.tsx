@@ -9,6 +9,7 @@ import Notifications from '@/pages/Notifications';
 import Examinations from '@/pages/Examinations';
 import Documents from '@/pages/Documents';
 import Contact from '@/pages/Contact';
+import Admin from '@/pages/Admin';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/examinations" element={<Examinations />} />
           <Route path="/documents" element={<Documents />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </Layout>
     </BrowserRouter>
