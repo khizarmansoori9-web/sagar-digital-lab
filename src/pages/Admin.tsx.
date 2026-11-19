@@ -1,0 +1,121 @@
+
+import { useState } from 'react';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+
+export default function Admin() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    if (!isSupabaseConfigured) {
+      setError('Database is not configured. Please try again later.');
+      setLoading(false);
+      return;
+    }
+
+    const { error: loginError } =
+      await supabase.auth.signInWithPassword({ email, password });
+
+    if (loginError) {
+      setError(loginError.message);
+      setLoading(false);
+      return;
+    }
+
+    const { data } = await supabase.auth.getUser();
+
+    if (data.user?.app_metadata?.role !== 'admin') {
+      await supabase.auth.signOut();
+      setError('Access denied. Admin account required.');
+      setLoading(false);
+      return;
+    }
+
+    setLoggedIn(true);
+    setLoading(false);
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    setLoggedIn(false);
+    setEmail('');
+    setPassword('');
+  }
+
+  if (loggedIn) {
+    return (
+      <div className="min-h-screen bg-slate-100 p-8">
+        <div className="mx-auto max-w-5xl rounded-xl bg-white p-8 shadow">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Sagar Digital Lab Admin
+          </h1>
+          <p className="mt-3 text-slate-600">
+            You are successfully logged in.
+          </p>
+          <p className="mt-2 text-slate-600">
+            Admin dashboard setup is the next step.
+          </p>
+          <button
+            onClick={handleLogout}
+            className="mt-6 rounded-lg bg-red-600 px-5 py-2 text-white"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
+      <form
+        onSubmit={handleLogin}
+        className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg"
+      >
+        <h1 className="text-2xl font-bold text-slate-900">
+          Sagar Digital Lab
+        </h1>
+        <p className="mt-2 text-slate-500">Administrator Login</p>
+
+        <label className="mt-6 block text-sm font-medium">Email</label>
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="mt-2 w-full rounded-lg border p-3"
+          placeholder="Admin email"
+        />
+
+        <label className="mt-4 block text-sm font-medium">Password</label>
+        <input
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="mt-2 w-full rounded-lg border p-3"
+          placeholder="Password"
+        />
+
+        {error && (
+          <p className="mt-4 text-sm text-red-600">{error}</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-6 w-full rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white disabled:opacity-50"
+        >
+          {loading ? 'Signing in...' : 'Login'}
+        </button>
+      </form>
+    </div>
+  );
+}
